@@ -1,0 +1,5 @@
+{
+    "title": "UPM Account Selector",
+    "description": "Account search results rendered as an interactive multi-select list.",
+    "lightning:type": "@apexClassType/c__UpmAccountSearchResult"
+}

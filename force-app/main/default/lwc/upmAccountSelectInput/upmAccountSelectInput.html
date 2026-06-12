@@ -1,0 +1,79 @@
+<template>
+    <div class="slds-box slds-box_x-small slds-theme_default">
+        <div class="slds-text-heading_small slds-m-bottom_x-small">
+            Find and select Accounts to process
+        </div>
+
+        <!-- Search box -->
+        <div class="slds-grid slds-grid_vertical-align-end slds-gutters_x-small slds-m-bottom_small">
+            <div class="slds-col slds-grow">
+                <div class="slds-form-element">
+                    <label class="slds-form-element__label" for="acct-search">Account name</label>
+                    <div class="slds-form-element__control">
+                        <input
+                            id="acct-search"
+                            type="text"
+                            class="slds-input"
+                            placeholder="Type an Account name…"
+                            value={searchTerm}
+                            disabled={readOnly}
+                            oninput={handleTermChange}
+                        />
+                    </div>
+                </div>
+            </div>
+            <div class="slds-col slds-no-flex">
+                <button
+                    class="slds-button slds-button_neutral"
+                    onclick={handleSearch}
+                    disabled={readOnly}
+                >
+                    Search
+                </button>
+            </div>
+        </div>
+
+        <template lwc:if={loading}>
+            <div class="slds-text-body_small slds-text-color_weak">Searching…</div>
+        </template>
+
+        <!-- Results as checkboxes -->
+        <template lwc:if={hasAccounts}>
+            <fieldset class="slds-form-element">
+                <legend class="slds-assistive-text">Select accounts to process</legend>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={accounts} for:item="acct">
+                        <li key={acct.id} class="slds-item slds-p-vertical_xx-small">
+                            <div class="slds-form-element__control">
+                                <span class="slds-checkbox">
+                                    <input
+                                        type="checkbox"
+                                        id={acct.id}
+                                        data-id={acct.id}
+                                        checked={acct.checked}
+                                        disabled={readOnly}
+                                        onchange={handleCheckboxChange}
+                                    />
+                                    <label class="slds-checkbox__label" for={acct.id}>
+                                        <span class="slds-checkbox_faux"></span>
+                                        <span class="slds-form-element__label">{acct.name}</span>
+                                    </label>
+                                </span>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </fieldset>
+
+            <div class="slds-m-top_small slds-text-body_small slds-text-color_weak">
+                {selectedCount} selected — submit your message to continue.
+            </div>
+        </template>
+
+        <template lwc:if={noResults}>
+            <div class="slds-text-body_regular slds-text-color_weak">
+                No matching accounts. Try another name.
+            </div>
+        </template>
+    </div>
+</template>

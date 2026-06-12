@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Components in Agentforce — UPM</title>
+<style>
+  :root{
+    --navy:#1f2a4d; --navy2:#2b3a67; --accent:#3aa17e; --accent2:#4a7;
+    --amber:#d98a2b; --red:#c0504d; --ink:#1a1a2e; --muted:#5b6478;
+    --bg:#0f1426; --card:#ffffff; --soft:#f4f6fb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);overflow:hidden;
+  }
+  .deck{height:100vh;width:100vw;}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:6vh 8vw;background:var(--card);
+    animation:fade .35s ease;
+  }
+  .slide.active{display:flex;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .kicker{font-size:1.1vw;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:1.5vh;}
+  h1{font-size:4.2vw;line-height:1.08;color:var(--navy);margin-bottom:2.5vh;}
+  h2{font-size:3vw;line-height:1.12;color:var(--navy);margin-bottom:3vh;}
+  h3{font-size:1.7vw;color:var(--navy2);margin-bottom:1.2vh;}
+  p,li{font-size:1.5vw;line-height:1.55;color:var(--ink);}
+  .sub{color:var(--muted);font-size:1.5vw;max-width:54ch;}
+  ul{margin:1vh 0 0 1.4em;} li{margin:.9vh 0;}
+  .center{align-items:center;justify-content:center;text-align:center;}
+  .title-slide{background:linear-gradient(135deg,#1f2a4d,#2b3a67 60%,#34507a);color:#fff;}
+  .title-slide .kicker{color:#8fd4bb;}
+  .title-slide h1{color:#fff;font-size:4.6vw;}
+  .title-slide .sub{color:#c5cee5;}
+  .cols{display:flex;gap:3vw;align-items:stretch;margin-top:1vh;}
+  .col{flex:1;background:var(--soft);border-radius:14px;padding:2.5vh 2vw;border-top:5px solid var(--accent);}
+  .col.bad{border-top-color:var(--red);} .col.good{border-top-color:var(--accent2);}
+  .col h3{font-size:1.6vw;}
+  .pill{display:inline-block;font-size:1vw;font-weight:700;letter-spacing:.05em;
+        padding:.4em .8em;border-radius:999px;background:#eef2fb;color:var(--navy2);margin-bottom:1.5vh;}
+  .big-rule{font-size:2.4vw;line-height:1.3;color:var(--navy);font-weight:600;max-width:30ch;}
+  .big-rule em{color:var(--accent);font-style:normal;}
+  .flow{display:flex;flex-direction:column;gap:1.1vh;margin-top:1vh;width:100%;max-width:60vw;}
+  .step{display:flex;align-items:center;gap:1.2vw;background:var(--soft);border-radius:12px;padding:1.4vh 1.5vw;}
+  .num{flex:none;width:2.6vw;height:2.6vw;border-radius:50%;background:var(--navy2);color:#fff;
+       display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.3vw;}
+  .step p{font-size:1.35vw;}
+  .emoji{font-size:1.9vw;flex:none;}
+  .callout{margin-top:auto;background:#fef6ea;border-left:6px solid var(--amber);
+           padding:2vh 2vw;border-radius:0 12px 12px 0;font-size:1.35vw;color:#7a4e12;}
+  .win{background:#eef9f3;border-left:6px solid var(--accent2);color:#1d5c41;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:2vh 3vw;margin-top:1vh;}
+  .tag{display:inline-block;background:var(--navy2);color:#fff;border-radius:8px;padding:.5vh 1vw;font-size:1.2vw;margin:.4vh .4vw .4vh 0;}
+  .footer{position:absolute;bottom:2.5vh;left:8vw;right:8vw;display:flex;justify-content:space-between;
+          font-size:1vw;color:var(--muted);}
+  .progress{position:fixed;top:0;left:0;height:5px;background:var(--accent);z-index:10;transition:width .3s;}
+  .nav{position:fixed;bottom:2vh;right:2vw;z-index:10;display:flex;gap:.5vw;}
+  .nav button{background:rgba(255,255,255,.85);border:1px solid #ccd;border-radius:8px;
+              font-size:1.1vw;padding:.4vh .9vw;cursor:pointer;color:var(--navy);}
+  .hint{position:fixed;bottom:2vh;left:2vw;z-index:10;font-size:.85vw;color:#5b6478;}
+  .takeaways li{font-size:1.6vw;margin:1.4vh 0;}
+  .takeaways b{color:var(--accent);}
+  @media print{
+    html,body{height:auto;overflow:visible;}
+    .slide{display:flex !important;position:relative;inset:auto;height:100vh;page-break-after:always;}
+    .progress,.nav,.hint{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <!-- 1: Title -->
+  <section class="slide title-slide center active">
+    <div class="kicker">Agentforce · UPM</div>
+    <h1>Interactive Components<br>Inside Agent Chat</h1>
+    <p class="sub">How we let users click, select, and decide — right inside the conversation —
+    and feed those choices straight back to the agent.</p>
+  </section>
+
+  <!-- 2: What we built -->
+  <section class="slide">
+    <div class="kicker">What we built</div>
+    <h2>A checkbox selector, live in the chat</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>The experience</h3>
+        <p>User asks for Accounts → a clickable checkbox list appears in chat → they tick what they
+        want → the agent continues with exactly those records.</p>
+      </div>
+      <div class="col">
+        <h3>Why it matters</h3>
+        <p>No typing record names, no copy-pasting IDs, no ambiguity. The user points and clicks;
+        the agent acts on a precise, validated selection.</p>
+      </div>
+    </div>
+    <div class="callout win">✅ Working today in the Employee Agent — search, pick, confirm, process.</div>
+  </section>
+
+  <!-- 3: The analogy -->
+  <section class="slide center">
+    <div class="kicker">The mental model</div>
+    <h2>Think of the agent as a waiter</h2>
+    <p class="sub" style="font-size:1.7vw;max-width:46ch;">
+    A waiter normally takes your order in <b>words</b>.<br><br>
+    We wanted the waiter to hand you a <b>form with checkboxes</b>, wait while you fill it in,
+    take it back, and act on exactly what you ticked.</p>
+    <div class="callout" style="max-width:50vw;">Most of this project was teaching the waiter to use a
+    checkbox form instead of just listening to words — subtler than it sounds.</div>
+  </section>
+
+  <!-- 4: Poster vs form -->
+  <section class="slide">
+    <div class="kicker">Lesson #1</div>
+    <h2>Two kinds of screen — only one talks back</h2>
+    <div class="cols">
+      <div class="col bad">
+        <span class="pill">DISPLAY ONLY</span>
+        <h3>📄 A “poster”</h3>
+        <p>A nicely formatted card you can look at. Tapping it does nothing — it’s just a picture.
+        Great for <i>showing</i> info.</p>
+        <p style="margin-top:1.5vh;color:var(--red);font-weight:600;">Our first build was a beautiful
+        checkbox poster. The ticks went nowhere.</p>
+      </div>
+      <div class="col good">
+        <span class="pill">INTERACTIVE</span>
+        <h3>📝 A “form”</h3>
+        <p>An actual form the waiter hands you, <b>waits</b> while you fill in, then reads your
+        answers. The only thing that <i>collects</i> a decision.</p>
+        <p style="margin-top:1.5vh;color:var(--accent2);font-weight:600;">To capture clicks, you need
+        a form — not a poster.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5: The one rule -->
+  <section class="slide center">
+    <div class="kicker">The rule that controls everything</div>
+    <p class="big-rule">The waiter only hands you the form — and <em>waits</em> — if the waiter
+    doesn’t <em>already</em> have the answer.</p>
+    <div class="callout" style="max-width:52vw;margin-top:4vh;">
+      <b>The chicken-and-egg:</b> to be useful, the form needs a list of Accounts to choose from.
+      But the moment we pre-filled it, the waiter thought “I’ve got what I need” and ran off —
+      so the user never got to tick anything. <b>We hit this wall five different ways.</b>
+    </div>
+  </section>
+
+  <!-- 6: The breakthrough -->
+  <section class="slide">
+    <div class="kicker">The breakthrough</div>
+    <h2>Hand over a blank “smart” form</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>🪧 Blank = the waiter waits</h3>
+        <p>Because the form is empty, the waiter has nothing to act on — so they <b>have</b> to wait
+        for the user.</p>
+      </div>
+      <div class="col">
+        <h3>🤖 Smart = still useful</h3>
+        <p>The form fills <i>itself</i> in — it looks up the matching Accounts on its own and shows
+        them as checkboxes.</p>
+      </div>
+    </div>
+    <div class="callout win">Empty <b>and</b> smart — both problems solved at once. This was the unlock.</div>
+  </section>
+
+  <!-- 7: The sticky note -->
+  <section class="slide">
+    <div class="kicker">The finishing touch</div>
+    <h2>Pre-fill the search — via a side door</h2>
+    <p class="sub">We wanted the form’s search box to already say “Acme” if that’s what the user
+    typed — without handing the waiter the answer (which would break the rule).</p>
+    <div class="flow" style="max-width:64vw;margin-top:2vh;">
+      <div class="step"><span class="emoji">🗒️</span><p>User types “Acme” → system quietly writes it on a <b>sticky note behind the counter</b>.</p></div>
+      <div class="step"><span class="emoji">📝</span><p>Waiter still hands over a <b>blank</b> form → so they still wait.</p></div>
+      <div class="step"><span class="emoji">🔎</span><p>The form reads the sticky note itself → opens pre-filtered to “Acme”.</p></div>
+    </div>
+    <div class="callout win">Convenience of a pre-filled search <b>and</b> the waiter still waits. Best of both.</div>
+  </section>
+
+  <!-- 8: Full flow -->
+  <section class="slide">
+    <div class="kicker">Putting it together</div>
+    <h2>The full flow</h2>
+    <div class="flow">
+      <div class="step"><span class="num">1</span><p><b>User:</b> “Find accounts named Acme and process them.”</p></div>
+      <div class="step"><span class="num">2</span><p>System jots “Acme” on the sticky note.</p></div>
+      <div class="step"><span class="num">3</span><p>Waiter hands over a blank smart form — and waits.</p></div>
+      <div class="step"><span class="num">4</span><p>Form reads the note, searches, shows Acme accounts as checkboxes.</p></div>
+      <div class="step"><span class="num">5</span><p>User ticks two and submits.</p></div>
+      <div class="step"><span class="num">6</span><p>Agent confirms “Captured: Acme Corp, Acme Holdings” and runs the next step.</p></div>
+    </div>
+  </section>
+
+  <!-- 9: Why it was hard -->
+  <section class="slide">
+    <div class="kicker">Setting expectations</div>
+    <h2>Why this was genuinely hard</h2>
+    <div class="grid2">
+      <div class="col"><h3>🎲 Probabilistic</h3><p>The agent decides in the moment whether to show the component. You nudge it; it’s not guaranteed.</p></div>
+      <div class="col"><h3>🖥️ Browser-only testing</h3><p>Command-line tools can’t show the chat UI — every change meant publishing and clicking through it live.</p></div>
+      <div class="col"><h3>🔗 Silent wiring</h3><p>The form, the data, and the agent must agree perfectly — or it shows nothing, with no error.</p></div>
+      <div class="col"><h3>🔁 11 rounds</h3><p>Each failure taught one rule. They’re all written down now — so the next build is far faster.</p></div>
+    </div>
+  </section>
+
+  <!-- 10: Reuse -->
+  <section class="slide center">
+    <div class="kicker">The good news</div>
+    <h2>This is a reusable recipe</h2>
+    <p class="sub" style="font-size:1.6vw;">The same “waiter + smart form” pattern works any time a
+    user should pick from a list inside chat:</p>
+    <div style="margin-top:3vh;">
+      <span class="tag">Escalate which cases</span>
+      <span class="tag">Add which products to a quote</span>
+      <span class="tag">Email which contacts</span>
+      <span class="tag">Approve which records</span>
+    </div>
+    <p class="sub" style="margin-top:3vh;">Swap “Account” for any object — the recipe is identical.</p>
+  </section>
+
+  <!-- 11: Takeaways -->
+  <section class="slide">
+    <div class="kicker">If you remember nothing else</div>
+    <h2>Five takeaways</h2>
+    <ol class="takeaways">
+      <li>A display card <b>can’t capture clicks</b> — collecting a choice needs an interactive form.</li>
+      <li>The agent only <b>waits</b> if you hand it an <b>empty</b> form.</li>
+      <li>So make the form <b>self-sufficient</b> — it looks up its own data.</li>
+      <li>Pass extras (like a search term) through a <b>side door</b>, never by pre-filling.</li>
+      <li><b>Test in the real chat window</b> — it’s the only place that tells the truth.</li>
+    </ol>
+  </section>
+
+  <!-- 12: Close -->
+  <section class="slide title-slide center">
+    <div class="kicker">Discussion</div>
+    <h1>Where could UPM<br>use this next?</h1>
+    <p class="sub">Demo recording + three guides (plain-English, conceptual, full technical reference)
+    are ready to share.</p>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button onclick="go(-1)">‹ Prev</button>
+  <button onclick="go(1)">Next ›</button>
+</div>
+<div class="hint">← → or Space to navigate · F for fullscreen · P to print/PDF</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let cur=0;
+  function show(n){
+    cur=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
+    document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  }
+  function go(d){show(cur+d);}
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight',' ','PageDown'].includes(e.key)){go(1);e.preventDefault();}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){go(-1);e.preventDefault();}
+    else if(e.key==='f'||e.key==='F'){document.documentElement.requestFullscreen?.();}
+    else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(slides.length-1);}
+  });
+  show(0);
+</script>
+</body>
+</html>

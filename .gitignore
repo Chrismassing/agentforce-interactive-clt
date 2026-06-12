@@ -1,0 +1,13 @@
+# Salesforce / SFDX local state (never commit — may contain org auth + session data)
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Node
+node_modules/

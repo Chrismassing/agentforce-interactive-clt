@@ -1,0 +1,60 @@
+<template>
+    <div class="slds-box slds-box_x-small slds-theme_default">
+        <div class="slds-text-heading_small slds-m-bottom_x-small">
+            {headerText}
+        </div>
+
+        <template lwc:if={hasAccounts}>
+            <fieldset class="slds-form-element">
+                <legend class="slds-assistive-text">Select accounts</legend>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={accounts} for:item="acct">
+                        <li key={acct.id} class="slds-item slds-p-vertical_xx-small">
+                            <div class="slds-form-element__control">
+                                <span class="slds-checkbox">
+                                    <input
+                                        type="checkbox"
+                                        id={acct.id}
+                                        data-id={acct.id}
+                                        checked={acct.checked}
+                                        disabled={confirmed}
+                                        onchange={handleCheckboxChange}
+                                    />
+                                    <label class="slds-checkbox__label" for={acct.id}>
+                                        <span class="slds-checkbox_faux"></span>
+                                        <span class="slds-form-element__label">{acct.name}</span>
+                                    </label>
+                                </span>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </fieldset>
+
+            <div class="slds-m-top_small slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                <span class="slds-text-body_small slds-text-color_weak">
+                    {selectedCount} selected
+                </span>
+                <button
+                    class="slds-button slds-button_brand"
+                    onclick={handleConfirm}
+                    disabled={confirmDisabled}
+                >
+                    Confirm Selection
+                </button>
+            </div>
+
+            <template lwc:if={confirmed}>
+                <div class="slds-text-body_small slds-text-color_success slds-m-top_x-small">
+                    Selection confirmed.
+                </div>
+            </template>
+        </template>
+
+        <template lwc:else>
+            <div class="slds-text-body_regular slds-text-color_weak">
+                No matching accounts found.
+            </div>
+        </template>
+    </div>
+</template>

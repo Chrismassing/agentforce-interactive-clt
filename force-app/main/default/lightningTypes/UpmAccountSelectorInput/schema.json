@@ -1,0 +1,5 @@
+{
+    "title": "UPM Account Selector Input",
+    "description": "Interactive Account multi-select used to capture the user's chosen Accounts.",
+    "lightning:type": "@apexClassType/c__UpmAccountSelection"
+}

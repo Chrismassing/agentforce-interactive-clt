@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Components in Agentforce — Architecture (UPM)</title>
+<style>
+  :root{
+    --navy:#1f2a4d; --navy2:#2b3a67; --accent:#3aa17e; --accent2:#4a7;
+    --amber:#d98a2b; --red:#c0504d; --ink:#1a1a2e; --muted:#5b6478;
+    --bg:#0f1426; --card:#ffffff; --soft:#f4f6fb; --line:#d0d4e0;
+    --code:#0b6b53;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;}
+  .deck{height:100vh;width:100vw;}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;padding:5.5vh 6vw;background:var(--card);animation:fade .35s ease;overflow:hidden;}
+  .slide.active{display:flex;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .kicker{font-size:1vw;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:1.2vh;}
+  h1{font-size:3.9vw;line-height:1.08;color:var(--navy);margin-bottom:2.2vh;}
+  h2{font-size:2.6vw;line-height:1.12;color:var(--navy);margin-bottom:2.4vh;}
+  h3{font-size:1.45vw;color:var(--navy2);margin-bottom:.8vh;}
+  p,li{font-size:1.3vw;line-height:1.5;color:var(--ink);}
+  .sub{color:var(--muted);font-size:1.35vw;max-width:60ch;}
+  ul{margin:.6vh 0 0 1.3em;} li{margin:.6vh 0;}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace;background:#eef2fb;color:var(--code);
+       padding:.08em .4em;border-radius:4px;font-size:.92em;}
+  .center{align-items:center;justify-content:center;text-align:center;}
+  .title-slide{background:linear-gradient(135deg,#1f2a4d,#2b3a67 60%,#34507a);color:#fff;}
+  .title-slide .kicker{color:#8fd4bb;} .title-slide h1{color:#fff;} .title-slide .sub{color:#c5cee5;}
+  .cols{display:flex;gap:2.2vw;align-items:stretch;margin-top:.5vh;}
+  .col{flex:1;background:var(--soft);border-radius:12px;padding:2.2vh 1.6vw;border-top:5px solid var(--accent);}
+  .col.bad{border-top-color:var(--red);} .col.good{border-top-color:var(--accent2);} .col.amber{border-top-color:var(--amber);}
+  .pill{display:inline-block;font-size:.85vw;font-weight:700;letter-spacing:.05em;padding:.35em .7em;border-radius:999px;background:#eef2fb;color:var(--navy2);margin-bottom:1vh;}
+  .callout{margin-top:auto;background:#fef6ea;border-left:6px solid var(--amber);padding:1.6vh 1.6vw;border-radius:0 12px 12px 0;font-size:1.2vw;color:#7a4e12;}
+  .win{background:#eef9f3;border-left:6px solid var(--accent2);color:#1d5c41;}
+  .info{background:#eef2fb;border-left:6px solid var(--navy2);color:#27345c;}
+  .footer{position:absolute;bottom:2.2vh;left:6vw;right:6vw;display:flex;justify-content:space-between;font-size:.85vw;color:var(--muted);}
+  .progress{position:fixed;top:0;left:0;height:5px;background:var(--accent);z-index:10;transition:width .3s;}
+  .nav{position:fixed;bottom:1.6vh;right:1.6vw;z-index:10;display:flex;gap:.5vw;}
+  .nav button{background:rgba(255,255,255,.9);border:1px solid #ccd;border-radius:8px;font-size:1vw;padding:.4vh .9vw;cursor:pointer;color:var(--navy);}
+  .hint{position:fixed;bottom:1.6vh;left:1.6vw;z-index:10;font-size:.8vw;color:#5b6478;}
+
+  /* chain diagram */
+  .chain{display:flex;flex-direction:column;gap:.7vh;margin-top:1vh;width:100%;max-width:66vw;}
+  .chain .node{display:flex;align-items:center;gap:1vw;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:1.1vh 1.3vw;}
+  .chain .node .role{flex:none;width:14vw;font-weight:700;color:var(--navy2);font-size:1.05vw;}
+  .chain .node .desc{font-size:1.05vw;color:var(--ink);}
+  .chain .arrow{align-self:center;color:var(--accent);font-size:1.2vw;line-height:.4;}
+  .chain .node.hi{border-color:var(--accent);background:#eef9f3;}
+
+  table{border-collapse:collapse;width:100%;margin-top:1vh;font-size:1.05vw;}
+  th,td{border:1px solid var(--line);padding:1vh 1vw;text-align:left;vertical-align:top;}
+  th{background:var(--navy2);color:#fff;font-size:1vw;letter-spacing:.03em;}
+  tr:nth-child(even) td{background:var(--soft);}
+  td code{font-size:.9em;}
+
+  .flow{display:flex;flex-direction:column;gap:.7vh;margin-top:.5vh;width:100%;}
+  .step{display:flex;align-items:center;gap:1vw;background:var(--soft);border-radius:10px;padding:1vh 1.2vw;}
+  .num{flex:none;width:2.3vw;height:2.3vw;border-radius:50%;background:var(--navy2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1vw;}
+  .step p{font-size:1.1vw;} .step .lab{font-weight:700;color:var(--navy2);}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 2.4vw;margin-top:.5vh;}
+  .lead{font-size:1.5vw;color:var(--navy);font-weight:600;max-width:50ch;margin-bottom:1.5vh;}
+  .tag{display:inline-block;background:var(--navy2);color:#fff;border-radius:8px;padding:.5vh 1vw;font-size:1.05vw;margin:.4vh .4vw .4vh 0;}
+  .small{font-size:1vw;color:var(--muted);}
+  @media print{
+    html,body{height:auto;overflow:visible;}
+    .slide{display:flex !important;position:relative;inset:auto;height:100vh;page-break-after:always;}
+    .progress,.nav,.hint{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 Title -->
+  <section class="slide title-slide center active">
+    <div class="kicker">Agentforce · Architecture Walkthrough · UPM</div>
+    <h1>Interactive Components in Agent Chat<br>How It’s Built in Salesforce</h1>
+    <p class="sub">The artifacts, how they bind together, the data flow, and the deployment model —
+    for an interactive “pick from a list” experience inside an Agentforce Employee Agent.</p>
+  </section>
+
+  <!-- 2 Recap -->
+  <section class="slide">
+    <div class="kicker">One-slide recap</div>
+    <h2>What we’re building</h2>
+    <p class="lead">A user asks for records → an interactive checkbox component renders inside chat →
+    they select → the agent receives those exact IDs and acts on them.</p>
+    <div class="cols">
+      <div class="col good"><h3>The core idea (plain English)</h3>
+        <p>The agent is a “waiter.” It hands the user a <b>smart form</b> (not a read-only card),
+        <b>waits</b> for them to choose, then acts on the result.</p></div>
+      <div class="col info"><h3>This deck</h3>
+        <p>Goes one level deeper: <b>which Salesforce artifacts</b> make that happen, how they
+        connect, and how you ship it.</p></div>
+    </div>
+    <div class="callout info">Two capabilities, often confused: <b>Output renderer</b> (display a card) vs.
+    <b>Input editor</b> (collect a choice). Capturing clicks needs the <b>input editor</b> — that’s the harder path.</div>
+  </section>
+
+  <!-- 3 The platform building blocks -->
+  <section class="slide">
+    <div class="kicker">The building blocks</div>
+    <h2>What a Custom Lightning Type actually is</h2>
+    <div class="cols">
+      <div class="col"><h3>🧩 Custom Lightning Type (CLT)</h3>
+        <p>A small metadata bundle that says <i>“when data of this shape appears, render it with
+        this component.”</i> It’s the bridge between agent data and a UI component.</p></div>
+      <div class="col"><h3>🖼️ Renderer vs ✏️ Editor</h3>
+        <p>A CLT can carry a <b>renderer</b> (output → display) and/or an <b>editor</b>
+        (input → collect). We use the <b>editor</b> for the interactive selector.</p></div>
+    </div>
+    <div class="cols" style="margin-top:1.6vh;">
+      <div class="col"><h3>⚡ Apex</h3>
+        <p>Defines the data shape (a DTO), the action the agent calls, and any data lookups the
+        component needs.</p></div>
+      <div class="col"><h3>💬 Agent Script</h3>
+        <p>The agent definition: which action to call, what to tell the planner, and how the captured
+        result flows to the next step.</p></div>
+    </div>
+  </section>
+
+  <!-- 4 The binding chain -->
+  <section class="slide">
+    <div class="kicker">How the pieces connect</div>
+    <h2>The binding chain (input / editor)</h2>
+    <div class="chain">
+      <div class="node"><span class="role">Agent Script action</span><span class="desc">declares an input typed as the CLT, left <b>unbound</b> → planner renders the editor &amp; waits</span></div>
+      <div class="arrow">▼</div>
+      <div class="node"><span class="role">Custom Lightning Type</span><span class="desc"><code>schema.json</code> (points at the Apex shape) + <code>editor.json</code> (points at the LWC)</span></div>
+      <div class="arrow">▼</div>
+      <div class="node hi"><span class="role">LWC (the editor)</span><span class="desc">renders checkboxes, lets the user choose, emits <code>valuechange</code> on submit</span></div>
+      <div class="arrow">▼</div>
+      <div class="node"><span class="role">Back to the action</span><span class="desc">platform delivers the selected values → agent stores them → downstream action runs</span></div>
+    </div>
+    <div class="callout info">Each link only knows the next one. The agent references an <b>action</b>, not the
+    component; the CLT is what maps the data shape to the actual LWC.</div>
+  </section>
+
+  <!-- 5 Artifact inventory -->
+  <section class="slide">
+    <div class="kicker">Artifact inventory</div>
+    <h2>What you actually build &amp; deploy</h2>
+    <table>
+      <tr><th style="width:22%">Artifact</th><th style="width:30%">What it is</th><th>Its job</th></tr>
+      <tr><td><b>Apex DTO</b></td><td>A small typed class</td><td>Defines the shape the component exchanges with the agent (the selected IDs + names).</td></tr>
+      <tr><td><b>Custom Lightning Type</b></td><td><code>schema.json</code> + <code>editor.json</code></td><td>Binds that data shape to your input component.</td></tr>
+      <tr><td><b>LWC (editor)</b></td><td>A Lightning Web Component</td><td>The UI: search box + checkboxes; emits the user’s choice back.</td></tr>
+      <tr><td><b>Apex controller</b></td><td><code>@AuraEnabled</code> methods</td><td>Lets the component fetch its own data (search) — so it’s self-sufficient.</td></tr>
+      <tr><td><b>“user_input” action</b></td><td>An invocable Apex action</td><td>The action whose input is the CLT — this is what makes the editor render.</td></tr>
+      <tr><td><b>Downstream action</b></td><td>Invocable Apex</td><td>Consumes the captured selection and does the real work.</td></tr>
+      <tr><td><b>Permission set</b></td><td>Metadata</td><td>Grants the running user access to every action &amp; controller class.</td></tr>
+    </table>
+  </section>
+
+  <!-- 6 The hard constraint -->
+  <section class="slide center">
+    <div class="kicker">The architectural constraint that shapes the design</div>
+    <p class="lead" style="font-size:2.1vw;max-width:34ch;">An editor renders &amp; <em style="color:var(--accent);font-style:normal;">waits</em> only when its action input is left <b>unbound</b>.</p>
+    <div class="two" style="max-width:70vw;">
+      <div class="col bad"><span class="pill">IF YOU BIND THE INPUT</span>
+        <p>You give the planner a value → it considers the input satisfied → runs the action
+        immediately. No component, no wait.</p></div>
+      <div class="col good"><span class="pill">IF YOU LEAVE IT UNBOUND</span>
+        <p>The planner has nothing → it renders the editor and waits for the user to submit. ✅</p></div>
+    </div>
+    <div class="callout" style="max-width:64vw;">Consequence: you <b>can’t pre-load the component with data</b> through the
+    input (that binds it). So the component must fetch its <b>own</b> data — and any context is passed a different way.</div>
+  </section>
+
+  <!-- 7 Self-contained component -->
+  <section class="slide">
+    <div class="kicker">Design pattern #1</div>
+    <h2>The self-contained editor</h2>
+    <div class="cols">
+      <div class="col"><h3>The problem</h3>
+        <p>The editor needs a list of Accounts to show — but pre-loading it via the action input
+        kills the “wait.”</p></div>
+      <div class="col good"><h3>The pattern</h3>
+        <p>Leave the input <b>empty</b>. The LWC calls an <code>@AuraEnabled</code> Apex method to run
+        its <b>own</b> search once it’s on screen.</p></div>
+    </div>
+    <div class="chain" style="max-width:60vw;margin-top:1.4vh;">
+      <div class="node"><span class="role">Empty input</span><span class="desc">planner renders editor + waits</span></div>
+      <div class="node"><span class="role">LWC on load</span><span class="desc">calls <code>searchAccounts()</code> → renders checkboxes</span></div>
+      <div class="node hi"><span class="role">User submits</span><span class="desc"><code>valuechange</code> → selected IDs flow to the action</span></div>
+    </div>
+  </section>
+
+  <!-- 8 Side-channel -->
+  <section class="slide">
+    <div class="kicker">Design pattern #2</div>
+    <h2>The side-channel (pre-fill without binding)</h2>
+    <p class="sub">Goal: open the search pre-filtered to what the user typed (“Acme”) — without
+    putting it in the action input (which would bind it).</p>
+    <div class="flow" style="max-width:70vw;margin-top:1.4vh;">
+      <div class="step"><span class="num">1</span><p><span class="lab">Cache action</span> — a silent invocable writes the term to a per-user store (a Custom Setting).</p></div>
+      <div class="step"><span class="num">2</span><p><span class="lab">Editor action</span> — still has an <b>unbound</b> input → planner renders + waits.</p></div>
+      <div class="step"><span class="num">3</span><p><span class="lab">LWC on load</span> — reads the term back via <code>@AuraEnabled getRecentSearchTerm()</code> → auto-searches.</p></div>
+    </div>
+    <div class="callout win">The term reaches the component through Apex (the “side door”), never the action input —
+    so pre-fill works <b>and</b> the wait is preserved.</div>
+  </section>
+
+  <!-- 9 End-to-end data flow -->
+  <section class="slide">
+    <div class="kicker">End to end</div>
+    <h2>Runtime data flow</h2>
+    <div class="flow">
+      <div class="step"><span class="num">1</span><p>User: “Find accounts named Acme and process them.”</p></div>
+      <div class="step"><span class="num">2</span><p><span class="lab">Cache action</span> stores “Acme” for this user.</p></div>
+      <div class="step"><span class="num">3</span><p><span class="lab">user_input action</span> (unbound) → planner renders the <span class="lab">editor LWC</span> &amp; waits.</p></div>
+      <div class="step"><span class="num">4</span><p>LWC reads cached term → calls Apex search → shows Acme accounts as checkboxes.</p></div>
+      <div class="step"><span class="num">5</span><p>User ticks two → submit → <code>valuechange</code> → selected IDs delivered to the action.</p></div>
+      <div class="step"><span class="num">6</span><p>Agent stores the IDs → <span class="lab">downstream action</span> (gated on a valid selection) processes them.</p></div>
+    </div>
+  </section>
+
+  <!-- 10 Deployment & guardrails -->
+  <section class="slide">
+    <div class="kicker">Shipping it</div>
+    <h2>Deployment &amp; guardrails</h2>
+    <div class="two">
+      <div class="col"><h3>📦 Deploy order</h3>
+        <p>Apex + Custom Setting → LWC → Custom Lightning Type → permission set → publish &amp; activate
+        the agent version.</p></div>
+      <div class="col"><h3>🔑 Permissions</h3>
+        <p>The running user needs class access to <b>every</b> action &amp; controller, or the agent
+        fails at startup.</p></div>
+      <div class="col amber"><h3>🧪 Testing reality</h3>
+        <p>CLI can’t render the chat UI — verify in the <b>browser</b> (Agent Builder / Lightning
+        panel). Every change = publish + click-through.</p></div>
+      <div class="col amber"><h3>🎲 Probabilistic render</h3>
+        <p>The planner decides whether to show the component; precise instructions (a required
+        “user_input tool” phrase) bias it. Keep one interactive surface per turn.</p></div>
+    </div>
+  </section>
+
+  <!-- 11 Considerations -->
+  <section class="slide">
+    <div class="kicker">Before you build</div>
+    <h2>Key architectural considerations</h2>
+    <ul style="margin-top:1vh;">
+      <li><b>Display or capture?</b> A read-only card is far simpler — only take the editor path if the user must <i>act</i>.</li>
+      <li><b>Make components self-sufficient</b> — they fetch their own data; don’t depend on pre-loaded input.</li>
+      <li><b>Carry context via a side-channel</b> (a per-user store the component reads), never the action input.</li>
+      <li><b>Gate the downstream action</b> so it only runs once a valid selection exists.</li>
+      <li><b>Keep a text fallback</b> — rendering is probabilistic; let users also state the choice in words.</li>
+      <li><b>Versioning is rollback</b> — each publish is an immutable version; reactivating a prior one is one step.</li>
+    </ul>
+  </section>
+
+  <!-- 12 Reuse + close -->
+  <section class="slide">
+    <div class="kicker">Reusable pattern</div>
+    <h2>One recipe, many use cases</h2>
+    <p class="sub" style="font-size:1.4vw;">The artifact set and the two patterns (self-contained
+    component + side-channel) are identical regardless of the object:</p>
+    <div style="margin-top:2.4vh;">
+      <span class="tag">Pick cases to escalate</span>
+      <span class="tag">Choose products for a quote</span>
+      <span class="tag">Select contacts to email</span>
+      <span class="tag">Approve records to update</span>
+    </div>
+    <div class="callout win" style="margin-top:3vh;">Swap the object &amp; the search; the architecture stays the same.
+    The rules are documented — the next build is much faster.</div>
+    <div class="footer"><span>UPM · Agentforce Interactive Components</span><span>Plain-English explainer · Conceptual guide · Full technical reference all available</span></div>
+  </section>
+
+</div>
+
+<div class="nav"><button onclick="go(-1)">‹ Prev</button><button onclick="go(1)">Next ›</button></div>
+<div class="hint">← → or Space · F fullscreen · P print/PDF</div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];let cur=0;
+  function show(n){cur=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
+    document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';}
+  function go(d){show(cur+d);}
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight',' ','PageDown'].includes(e.key)){go(1);e.preventDefault();}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){go(-1);e.preventDefault();}
+    else if(e.key==='f'||e.key==='F'){document.documentElement.requestFullscreen?.();}
+    else if(e.key==='Home'){show(0);}else if(e.key==='End'){show(slides.length-1);}});
+  show(0);
+</script>
+</body>
+</html>

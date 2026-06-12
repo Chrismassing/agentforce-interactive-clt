@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <description>Renders matching Accounts as an interactive multi-select list for the UPM Account Selector Custom Lightning Type in an Agentforce Employee Agent.</description>
+    <isExposed>true</isExposed>
+    <masterLabel>UPM Account Multi-Select</masterLabel>
+    <targets>
+        <target>lightning__AgentforceOutput</target>
+    </targets>
+</LightningComponentBundle>

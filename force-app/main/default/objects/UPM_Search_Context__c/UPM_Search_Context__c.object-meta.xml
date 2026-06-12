@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>Per-user side-channel that carries the Account search term the employee typed in agent chat, so the interactive selector editor can pre-fill its search box at mount without binding the term into the agent action input.</description>
+    <label>UPM Search Context</label>
+    <visibility>Public</visibility>
+</CustomObject>

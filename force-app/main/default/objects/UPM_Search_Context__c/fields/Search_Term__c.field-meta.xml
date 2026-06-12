@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Search_Term__c</fullName>
+    <description>The most recent Account search term the employee provided in agent chat. Read by the interactive selector editor at mount to pre-fill its search box.</description>
+    <label>Search Term</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
